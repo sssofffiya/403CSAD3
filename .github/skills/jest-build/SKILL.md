@@ -22,13 +22,13 @@
 
 ## Файли та поведінка
 
-- `package.json` і `package-lock.json`: CommonJS-пакет, приватний проєкт, версія Node 22; scripts: `"build": "node scripts/bundle.js"`, `"test": "jest --coverage"`, `"start": "node build/hello.js"`. `"ci"` має бути кросплатформним Node.js inline-dispatcher: на `process.platform === 'win32'` запускає `pwsh -File scripts/ci.ps1`, інакше — `bash scripts/ci.sh`; передає стандартні потоки дочірнього процесу й повертає його ненульовий код завершення. Це не дублює CI-логіку.
+- `package.json` і `package-lock.json`: CommonJS-пакет, приватний проєкт, версія Node 22; scripts: `"build": "node scripts/bundle.js"`, `"test": "jest --coverage"`, `"start": "node build/hello.js"`. `"ci"` має бути кросплатформним Node.js inline-dispatcher: на `process.platform === 'win32'` спершу запускає `pwsh -File scripts/ci.ps1`; лише якщо запуск завершується з `ENOENT`, повторює запуск через `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/ci.ps1`. Інші помилки чи ненульовий код `pwsh` не маскуються fallback-ом. На інших ОС запускає `bash scripts/ci.sh`. Передавай стандартні потоки дочірнього процесу й повертай його ненульовий код завершення. Це не дублює CI-логіку.
 - `jest.config.js`: `testMatch` для `test/**/*.test.js`; coverage збирається з `lib/**`; `coverageThreshold.global` вимагає 100% для `statements` і `lines`.
 - `test/math.test.js`: тест `BasicAddition`, що перевіряє `add(2, 3) === 5`.
 - `test/hello.test.js`: перевіряє результат `helloText()`.
 - `scripts/bundle.js`: тільки вбудовані можливості Node.js; створює `build/hello.js` як один файл із першого рядка `#!/usr/bin/env node`, який виводить `Hello World`. Не додавай сторонній bundler.
-- `scripts/ci.sh` і `scripts/ci.ps1`: однакові кроки й порядок — `npm ci`, `npm test`, `npm run build`, запуск `node build/hello.js`, порівняння виводу з `Hello World`. Будь-яка помилка або невідповідний вивід має дати ненульовий exit code. Bash-скрипт має завершуватись при помилці; PowerShell має явно перевіряти `$LASTEXITCODE` для зовнішніх команд.
-- `npm run ci` має вибрати `bash scripts/ci.sh` на Unix-подібних системах та `pwsh -File scripts/ci.ps1` у Windows, зберігаючи однакову семантику кроків.
+- `scripts/ci.sh` і `scripts/ci.ps1`: однакові кроки й порядок — `npm ci`, `npm test`, `npm run build`, запуск `node build/hello.js`, порівняння виводу з `Hello World`. Будь-яка помилка або невідповідний вивід має дати ненульовий exit code. Bash-скрипт має завершуватись при помилці; PowerShell має явно перевіряти `$LASTEXITCODE` для зовнішніх команд і бути сумісним із Windows PowerShell 5.1 (без синтаксису чи командлетів, доступних лише у PowerShell 7+).
+- `npm run ci` має вибрати `bash scripts/ci.sh` на Unix-подібних системах. У Windows спочатку запускай `pwsh -File scripts/ci.ps1`, а якщо `pwsh` відсутній (`ENOENT`) — `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/ci.ps1`; fallback не повинен приховувати інші помилки.
 - Не додавай `node_modules/`, `build/` чи `coverage/` до репозиторію.
 
 ## Перевірка
@@ -39,7 +39,7 @@
 2. `npm test` — тести проходять, statements і lines мають 100%.
 3. `npm run build`.
 4. `node build/hello.js` — вивід рівно `Hello World`.
-5. `npm run ci` — усі кроки успішні.
+5. `npm run ci` — усі кроки успішні, у Windows перевіряючи fallback на Windows PowerShell 5.1, якщо `pwsh` відсутній.
 
 Якщо команда відхилена середовищем, не шукай обхідного способу: зупинись і повідом, що треба виконати вручну. Читання файлів виконуй окремими командами `Get-Content <шлях>`, створення й редагування — інструментом запису файлів.
 
