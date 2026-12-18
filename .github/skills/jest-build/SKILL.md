@@ -1,0 +1,42 @@
+# Skill: jest-build
+
+Додай тестування, coverage, збірку й локальні CI-скрипти для `hello`. Використовуй CommonJS, Node.js 22 та npm scripts.
+
+## Передумови
+
+- `scaffold` завершився успішно; `node bin/hello.js` виводить `Hello World`.
+- Прочитай наявні `package.json`, `package-lock.json`, Jest-конфігурацію та скрипти. Інтегруй вимоги без дублікатів.
+- Не встановлюй залежності через `npm install`. У `package.json` вкажи Jest у `devDependencies` з точною версією без `^`/`~`; після створення чи узгодження обох package-файлів встановлюй залежності тільки командою `npm ci`. Якщо lockfile відсутній, сформуй його без встановлення пакетів і лише після цього виконай `npm ci`.
+
+## Файли та поведінка
+
+- `package.json` і `package-lock.json`: CommonJS-пакет, приватний проєкт, версія Node 22; scripts: `"build": "node scripts/bundle.js"`, `"test": "jest --coverage"`, `"start": "node build/hello.js"`. `"ci"` має бути кросплатформним Node.js inline-dispatcher: на `process.platform === 'win32'` запускає `pwsh -File scripts/ci.ps1`, інакше — `bash scripts/ci.sh`; передає стандартні потоки дочірнього процесу й повертає його ненульовий код завершення. Це не дублює CI-логіку.
+- `jest.config.js`: `testMatch` для `test/**/*.test.js`; coverage збирається з `lib/**`; `coverageThreshold.global` вимагає 100% для `statements` і `lines`.
+- `test/math.test.js`: тест `BasicAddition`, що перевіряє `add(2, 3) === 5`.
+- `test/hello.test.js`: перевіряє результат `helloText()`.
+- `scripts/bundle.js`: тільки вбудовані можливості Node.js; створює `build/hello.js` як один файл із першого рядка `#!/usr/bin/env node`, який виводить `Hello World`. Не додавай сторонній bundler.
+- `scripts/ci.sh` і `scripts/ci.ps1`: однакові кроки й порядок — `npm ci`, `npm test`, `npm run build`, запуск `node build/hello.js`, порівняння виводу з `Hello World`. Будь-яка помилка або невідповідний вивід має дати ненульовий exit code. Bash-скрипт має завершуватись при помилці; PowerShell має явно перевіряти `$LASTEXITCODE` для зовнішніх команд.
+- `npm run ci` має вибрати `bash scripts/ci.sh` на Unix-подібних системах та `pwsh -File scripts/ci.ps1` у Windows, зберігаючи однакову семантику кроків.
+- Не додавай `node_modules/`, `build/` чи `coverage/` до репозиторію.
+
+## Перевірка
+
+Запускай команди окремо й перевіряй кожен exit code:
+
+1. `npm ci`.
+2. `npm test` — тести проходять, statements і lines мають 100%.
+3. `npm run build`.
+4. `node build/hello.js` — вивід рівно `Hello World`.
+5. `npm run ci` — усі кроки успішні.
+
+Якщо команда відхилена середовищем, не шукай обхідного способу: зупинись і повідом, що треба виконати вручну.
+
+## Приклад
+
+**Вхід:** `/jest-build` після успішного `scaffold`.
+
+**Очікуваний результат:** pinned Jest і узгоджений lockfile; Jest-конфігурація, два тести, bundle-скрипт і обидва локальні CI-скрипти; `npm test`, `npm run build` та `node build/hello.js` проходять.
+
+**Перевірки:** команди з попереднього списку в заданій послідовності.
+
+**Типова помилка:** поріг coverage не пройдено, хоча тести зелені. **Порада:** перевір `collectCoverageFrom` для всіх `lib/**` і додай тест для кожної непокритої функції; не знижуй 100% поріг.
