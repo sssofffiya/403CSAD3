@@ -1,0 +1,18 @@
+{
+  "name": "hello",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/bundle.js",
+    "test": "jest --coverage",
+    "start": "node build/hello.js",
+    "ci": "node -e \"const { spawnSync } = require('node:child_process'); const windows = process.platform === 'win32'; const run = (command, args) => spawnSync(command, args, { stdio: 'inherit' }); let result = windows ? run('pwsh', ['-File', 'scripts/ci.ps1']) : run('bash', ['scripts/ci.sh']); if (windows && result.error && result.error.code === 'ENOENT') { result = run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/ci.ps1']); } if (result.error) { console.error(result.error.message); process.exit(1); } process.exit(result.status === null ? 1 : result.status);\""
+  },
+  "devDependencies": {
+    "jest": "30.5.2"
+  }
+}
