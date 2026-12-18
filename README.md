@@ -1,2 +1,16 @@
-# 403CSAD3
-APKS Lab 1: AI agent for a JavaScript project (KI-403, variant 3)
+# js-forge
+
+**Студентка:** Вапенська Софія Володимирівна
+**Група:** КІ-403
+**№ у списку:** 3
+**Варіант:** 3 — JavaScript (Node.js 22 LTS, CommonJS), npm scripts і Jest
+
+`js-forge` — агент GitHub Copilot, який за командою `bootstrap` готує JavaScript-проєкт `hello` з нуля: структуру, збірку без сторонніх пакетів, тести з повним покриттям, перевірочні скрипти та CI для Linux, Windows і macOS.
+
+Цей репозиторій містить лише конфігурацію агента, навички, команди й документацію. Самі файли цільового проєкту (зокрема `package.json`, вихідний код і тести) агент створює під час `bootstrap`.
+
+## Запуск агента
+
+Відкрийте цей репозиторій у GitHub Copilot CLI або редакторі з підтримкою агентів Copilot та виконайте `/bootstrap`. Агент спочатку перевіряє репозиторій і гілку; на `master` він зупиняється. Окремі етапи доступні як `/repo-check`, `/scaffold`, `/jest-build`, `/actions-ci` та `/verify`.
+
+Деталі запуску й локальної перевірки у Windows PowerShell і Git Bash наведені в [docs/usage.md](docs/usage.md).
